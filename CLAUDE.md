@@ -45,7 +45,8 @@ Original requirements (all shipped in 0.1.0): run on Windows and Bazzite; list i
 | `src-tauri/locales/{en,vi}.yml` | All user-facing text for the backend (`err.*`, `msg.*`) and the UI (`ui.*`) |
 | `ui/` | Plain HTML/JS frontend (no Node, no bundler) |
 | `site/` | Website (Vercel, clean URLs): landing page, `/guide`, `/guide/google-drive`, `/guide/switch-account`, `/privacy`, `/terms`; shared header/footer and i18next in `main.js`; screenshots in `shots/` |
-| `.github/workflows/release.yml` | Tag `vX.Y.Z` → tests, Windows NSIS + Linux AppImage, GitHub Release |
+| `.github/workflows/release.yml` | Tag `vX.Y.Z` → tests, Windows NSIS + Linux AppImage, GitHub Release; then the Arch package, published to the pacman repositories in the fixed pre-releases `arch-repo` / `arch-repo-beta` |
+| `packaging/arch/` | `PKGBUILD` (built from `git archive HEAD` against the system WebKitGTK; `CHECKPOINT_VERSION` sets the version) and the package's `.desktop` file |
 
 ## Moving saves between Steam accounts (A → B)
 

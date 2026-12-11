@@ -1680,10 +1680,14 @@
     const notes = u.notes ? `<h4>${h('update.whats_new')}</h4><div class="notes">${mdLite(u.notes)}</div>` : '';
     const how = u.can_install
       ? `<p class="note">${h('update.confirm')}${S.info && S.info.os === 'windows' ? ' ' + h('update.confirm_win') : ''}</p>`
-      : `<div class="alert warn">${h('update.manual_hint')}</div>`;
+      : u.package_managed
+        ? `<div class="alert">${h('update.package_hint')}</div>`
+        : `<div class="alert warn">${h('update.manual_hint')}</div>`;
     const go = u.can_install
       ? `<button class="btn primary" data-act="updInstall" ${S.busy ? 'disabled' : ''}>${ic('sparkle')}${h('update.install')}</button>`
-      : `<button class="btn primary" data-act="updPage">${ic('external')}${h('update.download')}</button>`;
+      : u.package_managed
+        ? ''
+        : `<button class="btn primary" data-act="updPage">${ic('external')}${h('update.download')}</button>`;
     modal(`<h3>${h('update.title', { version: u.version })}</h3>
       <p>${h('update.available', { version: u.version, current: u.current })}</p>${notes}${how}
       <div class="mfoot"><button class="btn" data-close="1">${h('update.later')}</button>${go}</div>`);

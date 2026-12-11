@@ -24,7 +24,7 @@
     "title": "Your saves, on every PC",
     "lead": "Steam in offline mode has no Steam Cloud. Checkpoint backs up your Steam save games to your own Google Drive and restores them on your other PCs: Windows, Bazzite, SteamOS and other Linux.",
     "eyebrow": "Steam Cloud for offline mode",
-    "platforms": "Free · open source (MIT) · Windows and Linux (AppImage)"
+    "platforms": "Free · open source (MIT) · Windows and Linux (AppImage, Arch package)"
   },
   "dl": {
     "latest": "Download latest",
@@ -54,13 +54,13 @@
     "account_title": "Switch Steam accounts",
     "account_body": "Moving to another Steam account? Copy a game's save to the new account, test it in game, then keep or undo in one click. Playing one library on several accounts (Steam Family)? Link them, or turn on <b>One player</b> so any new account is asked once, and the save follows you on every PC.",
     "update_title": "Updates itself",
-    "update_body": "The app tells you when a new version is out and shows what changed. One click downloads it, checks its signature and installs it, on Windows and in the AppImage.",
+    "update_body": "The app tells you when a new version is out and shows what changed. One click downloads it, checks its signature and installs it, on Windows and in the AppImage. The Arch package updates with pacman.",
     "title": "What you get"
   },
   "guide": {
     "title": "How to use",
     "install_title": "Install the app",
-    "install_list": "<li><b>Windows:</b> download <code>Checkpoint_x.y.z_x64-setup.exe</code> and run it. Windows SmartScreen may warn because the app is not code-signed: click <i>More info → Run anyway</i>.</li><li><b>Bazzite / Linux:</b> download the <code>.AppImage</code>, right-click → <i>Properties → Permissions</i> → allow executing (or <code>chmod +x Checkpoint_*.AppImage</code>), then open it in Desktop Mode. To open it from Gaming Mode later, quit Steam and click <b>Settings → Add Checkpoint to Steam</b>; the D-pad, A, B, LB and RB then work in the app.</li><li>On first launch, click <b>Download manifest</b> so the app knows where games keep their saves. The app follows your system language; change it in <b>Settings → Language</b>.</li>",
+    "install_list": "<li><b>Windows:</b> download <code>Checkpoint_x.y.z_x64-setup.exe</code> and run it. Windows SmartScreen may warn because the app is not code-signed: click <i>More info → Run anyway</i>.</li><li><b>Bazzite / Linux:</b> download the <code>.AppImage</code>, right-click → <i>Properties → Permissions</i> → allow executing (or <code>chmod +x Checkpoint_*.AppImage</code>), then open it in Desktop Mode. To open it from Gaming Mode later, quit Steam and click <b>Settings → Add Checkpoint to Steam</b>; the D-pad, A, B, LB and RB then work in the app.</li><li><b>Arch Linux / CachyOS:</b> install the <code>checkpoint-save</code> package from the Checkpoint pacman repository instead, which uses your system's WebKitGTK and updates with <code>sudo pacman -Syu</code>. How to add the repository: see the README on GitHub.</li><li>On first launch, click <b>Download manifest</b> so the app knows where games keep their saves. The app follows your system language; change it in <b>Settings → Language</b>.</li>",
     "client_title": "Create a Google client ID (once, reused on every PC)",
     "client_body": "Follow <a href=\"/guide/google-drive\">Connect Google Drive</a>. It takes about 5–10 minutes and you only do it once.",
     "connect_title": "Connect in the app",

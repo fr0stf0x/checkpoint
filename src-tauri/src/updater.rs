@@ -25,6 +25,9 @@ pub struct UpdateInfo {
     /// false when this copy cannot replace itself (dev build, or Linux not run from an AppImage);
     /// the UI then links to the release page instead
     pub can_install: bool,
+    /// true when this copy was installed by the system package manager (Linux, under /usr):
+    /// the UI then says to update through it instead of linking to the download page
+    pub package_managed: bool,
 }
 
 #[derive(Debug, Serialize, Default)]
@@ -51,6 +54,14 @@ pub fn can_self_update() -> bool {
         return std::env::var_os("APPIMAGE").is_some();
     }
     true
+}
+
+/// Whether this copy was installed by the system package manager (the Arch package puts the
+/// binary in /usr/bin). Such a copy is updated with the rest of the system, never by the app.
+pub fn package_managed() -> bool {
+    cfg!(target_os = "linux")
+        && std::env::var_os("APPIMAGE").is_none()
+        && std::env::current_exe().map(|p| p.starts_with("/usr/")).unwrap_or(false)
 }
 
 const RELEASES_API: &str = "https://api.github.com/repos/fr0stf0x/checkpoint/releases?per_page=20";
@@ -114,6 +125,7 @@ pub fn check(app: &AppHandle) -> Result<Option<UpdateInfo>> {
             current: u.current_version.clone(),
             notes: whats_new(u.body.as_deref().unwrap_or("")),
             can_install: can_self_update(),
+            package_managed: package_managed(),
         }
     }))
 }

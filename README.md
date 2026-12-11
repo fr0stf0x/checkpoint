@@ -9,7 +9,21 @@
 
 Back up and restore Steam save games between your own PCs (Windows and Linux, including Bazzite) through your own Google Drive. Works while Steam runs in offline mode, where Steam Cloud is unavailable.
 
-Download: [latest release](https://github.com/fr0stf0x/checkpoint/releases/latest) · Website and setup guide: see `site/`
+Download: [latest release](https://github.com/fr0stf0x/checkpoint/releases/latest) · Arch Linux / CachyOS: [pacman repository](#arch-linux--cachyos) · Website and setup guide: see `site/`
+
+## Arch Linux / CachyOS
+
+On Arch-based systems, install the `checkpoint-save` package instead of the AppImage. It uses the system's WebKitGTK (the AppImage bundles an older one that can stutter, for example on NVIDIA + Wayland) and updates with the rest of the system. Add the Checkpoint repository to `/etc/pacman.conf` once:
+
+```ini
+[checkpoint]
+SigLevel = Optional TrustAll
+Server = https://github.com/fr0stf0x/checkpoint/releases/download/arch-repo
+```
+
+then `sudo pacman -Syu checkpoint-save`. From then on `sudo pacman -Syu` installs new versions; the app still tells you when one is out. For test versions, use `[checkpoint-beta]` with `.../releases/download/arch-repo-beta` instead (it also gets every regular release). The packages are not signed with a pacman key: they are built by the release workflow of this repository from the tagged source. To build one yourself: `cd packaging/arch && makepkg -si`.
+
+If you used the AppImage before, delete it and its menu entry after installing; games with automatic sync are switched to the new path the next time Checkpoint starts while Steam is closed.
 
 ## Features
 
@@ -30,7 +44,7 @@ Download: [latest release](https://github.com/fr0stf0x/checkpoint/releases/lates
 - Controller navigation: the D-pad or left stick moves from game to game in order (right at the end of a row goes on to the next row), **A** opens the game's menu (Back up, Restore, Earlier saves, Select, Details) or presses a button, **X** selects a game, **B** closes a dialog or goes back to the sidebar, **LB / RB** switch screens. Button hints show in the sidebar while a controller is in use. Arrow keys, Enter, Space and Esc do the same, for Steam Input layouts that send keys.
 - Built-in rclone setup: detects the OS, downloads the official rclone with SHA-256 verification, and connects Google Drive with your own OAuth client ID. Once connected, Settings shows the saved client ID and secret, hidden until you press the eye button, so you can copy them to your other PCs.
 - The app version is shown next to the logo.
-- In-app updates: at startup the app asks GitHub for the latest release and shows what's new. **Update and restart** downloads it, checks its signature and installs it (Windows installer, or replaces the AppImage file in place). Nothing is installed until you click. Turn the check off in **Settings → Updates**, where you can also opt in to test versions (pre-releases, tags like `v0.9.0-beta.1`) for a PC you test with; everyone else only gets regular releases. A Linux binary not started from the AppImage only gets a link to the download page.
+- In-app updates: at startup the app asks GitHub for the latest release and shows what's new. **Update and restart** downloads it, checks its signature and installs it (Windows installer, or replaces the AppImage file in place; the Arch package is updated by pacman instead). Nothing is installed until you click. Turn the check off in **Settings → Updates**, where you can also opt in to test versions (pre-releases, tags like `v0.9.0-beta.1`) for a PC you test with; everyone else only gets regular releases. A Linux binary started neither from the AppImage nor from the Arch package only gets a link to the download page.
 
 ## Languages
 
@@ -92,7 +106,7 @@ Packaging (`.exe`, AppImage) needs the Tauri CLI: `cargo install tauri-cli --ver
 
 ## Releases
 
-Pushing a `vX.Y.Z` tag runs [.github/workflows/release.yml](.github/workflows/release.yml): unit tests, then a Windows NSIS installer and a Linux AppImage, published as a GitHub Release. The version number is taken from the tag.
+Pushing a `vX.Y.Z` tag runs [.github/workflows/release.yml](.github/workflows/release.yml): unit tests, then a Windows NSIS installer and a Linux AppImage, published as a GitHub Release. The version number is taken from the tag. After that, an Arch Linux job builds `packaging/arch/PKGBUILD` in an `archlinux` container and publishes it to the pacman repositories: the fixed pre-releases `arch-repo-beta` (every tag) and `arch-repo` (regular releases only). They need no setup beyond the workflow's `GITHUB_TOKEN`; never delete them, every Arch install reads them. If the repository secret `ARCH_SIGNING_KEY` holds an armored GPG private key (no passphrase, used only for this), the packages and databases are signed with it; its public key is `packaging/arch/checkpoint.asc`.
 
 ```bash
 git tag v0.2.0

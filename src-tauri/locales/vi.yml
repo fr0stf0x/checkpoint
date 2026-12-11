@@ -370,6 +370,7 @@ ui:
     installing: "Đang cài và khởi động lại…"
     none: "Bạn đang dùng bản mới nhất (%{version})."
     manual_hint: "Bản này không tự cập nhật được (không phải bản đã cài hay file AppImage). Bạn tải bản mới ở trang phát hành nhé."
+    package_hint: "Bản này được cài bằng trình quản lý gói của hệ thống nên sẽ cập nhật cùng hệ thống: bạn chạy <code>sudo pacman -Syu</code> (gói có thể lên chậm vài phút sau khi phát hành)."
 
   rclone:
     checking: "Đang kiểm tra rclone…"
