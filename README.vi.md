@@ -106,7 +106,7 @@ cargo test smoke -- --ignored --nocapture   # quét Steam thật trên máy, bac
 
 ## Phát hành
 
-Đẩy tag dạng `vX.Y.Z` là [.github/workflows/release.yml](.github/workflows/release.yml) chạy: unit test, build bộ cài Windows (NSIS) và AppImage cho Linux, rồi tạo GitHub Release. Số phiên bản lấy từ tag. Sau đó một job Arch Linux build `packaging/arch/PKGBUILD` trong container `archlinux` và đẩy lên các repo pacman: hai pre-release cố định `arch-repo-beta` (mọi tag) và `arch-repo` (chỉ bản chính thức). Không cần cài đặt gì thêm ngoài `GITHUB_TOKEN` của workflow; đừng xóa hai release này, mọi máy Arch đều đọc từ đó.
+Đẩy tag dạng `vX.Y.Z` là [.github/workflows/release.yml](.github/workflows/release.yml) chạy: unit test, build bộ cài Windows (NSIS) và AppImage cho Linux, rồi tạo GitHub Release. Số phiên bản lấy từ tag. Sau đó một job Arch Linux build `packaging/arch/PKGBUILD` trong container `archlinux` và đẩy lên các repo pacman: hai pre-release cố định `arch-repo-beta` (mọi tag) và `arch-repo` (chỉ bản chính thức). Không cần cài đặt gì thêm ngoài `GITHUB_TOKEN` của workflow; đừng xóa hai release này, mọi máy Arch đều đọc từ đó. Nếu secret `ARCH_SIGNING_KEY` của repo chứa private key GPG dạng armored (không passphrase, chỉ dùng cho việc này), gói và database sẽ được ký bằng key đó; public key nằm ở `packaging/arch/checkpoint.asc`.
 
 ```bash
 git tag v0.2.0

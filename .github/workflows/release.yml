@@ -209,26 +209,40 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}
+          # Armored private key of the repository's signing key (see the README); unsigned without it
+          SIGNING_KEY: ${{ secrets.ARCH_SIGNING_KEY }}
         run: |
           PKG_PATH=$(ls "$GITHUB_WORKSPACE"/packaging/arch/checkpoint-save-*.pkg.tar.zst)
           PKG=$(basename "$PKG_PATH")
+          SIGN=()
+          if [[ -n "$SIGNING_KEY" ]]; then
+            printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
+            KEY=$(gpg --list-secret-keys --with-colons | awk -F: '/^fpr:/ {print $10; exit}')
+            gpg --batch --yes --local-user "$KEY" --detach-sign --no-armor "$PKG_PATH"
+            SIGN=(--sign --key "$KEY")
+          fi
           publish() {
             local repo=$1 release=$2 title=$3
             local dir="/tmp/$repo"
-            mkdir -p "$dir" && cp "$PKG_PATH" "$dir/" && cd "$dir"
+            mkdir -p "$dir" && cp "$PKG_PATH"* "$dir/" && cd "$dir"
             # One package per repository: the database lists only this version
-            repo-add "$repo.db.tar.gz" "$PKG"
+            repo-add "${SIGN[@]}" "$repo.db.tar.gz" "$PKG"
             # Release assets cannot be symlinks: upload real copies under the names pacman asks for
-            for f in "$repo.db" "$repo.files"; do cp --remove-destination "$(readlink -f "$f")" "$f"; done
+            local files=("$repo.db" "$repo.db.tar.gz" "$repo.files" "$repo.files.tar.gz") pkgfiles=("$PKG")
+            if (( ${#SIGN[@]} )); then
+              files+=("$repo.db.sig" "$repo.db.tar.gz.sig" "$repo.files.sig" "$repo.files.tar.gz.sig")
+              pkgfiles+=("$PKG.sig")
+            fi
+            for f in "${files[@]}"; do [[ -L "$f" ]] && cp --remove-destination "$(readlink -f "$f")" "$f"; done
             if ! gh release view "$release" >/dev/null 2>&1; then
               gh release create "$release" --prerelease --latest=false --title "$title" \
                 --notes "pacman repository for Arch Linux / CachyOS, updated by the release workflow. Not a download: see the README for how to add it to /etc/pacman.conf."
             fi
             local old
-            old=$(gh release view "$release" --json assets -q '.assets[].name' | grep '\.pkg\.tar\.zst$' | grep -vxF "$PKG" || true)
+            old=$(gh release view "$release" --json assets -q '.assets[].name' | grep -E '\.pkg\.tar\.zst(\.sig)?$' | grep -vxF -e "$PKG" -e "$PKG.sig" || true)
             # Package first, then the database, so pacman never sees a database whose package is missing
-            gh release upload "$release" "$PKG" --clobber
-            gh release upload "$release" "$repo.db" "$repo.db.tar.gz" "$repo.files" "$repo.files.tar.gz" --clobber
+            gh release upload "$release" "${pkgfiles[@]}" --clobber
+            gh release upload "$release" "${files[@]}" --clobber
             for a in $old; do gh release delete-asset "$release" "$a" -y; done
           }
           publish checkpoint-beta arch-repo-beta "Arch repository (test versions)"

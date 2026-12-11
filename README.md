@@ -106,7 +106,7 @@ Packaging (`.exe`, AppImage) needs the Tauri CLI: `cargo install tauri-cli --ver
 
 ## Releases
 
-Pushing a `vX.Y.Z` tag runs [.github/workflows/release.yml](.github/workflows/release.yml): unit tests, then a Windows NSIS installer and a Linux AppImage, published as a GitHub Release. The version number is taken from the tag. After that, an Arch Linux job builds `packaging/arch/PKGBUILD` in an `archlinux` container and publishes it to the pacman repositories: the fixed pre-releases `arch-repo-beta` (every tag) and `arch-repo` (regular releases only). They need no setup beyond the workflow's `GITHUB_TOKEN`; never delete them, every Arch install reads them.
+Pushing a `vX.Y.Z` tag runs [.github/workflows/release.yml](.github/workflows/release.yml): unit tests, then a Windows NSIS installer and a Linux AppImage, published as a GitHub Release. The version number is taken from the tag. After that, an Arch Linux job builds `packaging/arch/PKGBUILD` in an `archlinux` container and publishes it to the pacman repositories: the fixed pre-releases `arch-repo-beta` (every tag) and `arch-repo` (regular releases only). They need no setup beyond the workflow's `GITHUB_TOKEN`; never delete them, every Arch install reads them. If the repository secret `ARCH_SIGNING_KEY` holds an armored GPG private key (no passphrase, used only for this), the packages and databases are signed with it; its public key is `packaging/arch/checkpoint.asc`.
 
 ```bash
 git tag v0.2.0
