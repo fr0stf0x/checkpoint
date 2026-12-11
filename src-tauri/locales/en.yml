@@ -370,6 +370,7 @@ ui:
     installing: "Installing and restarting…"
     none: "You have the latest version (%{version})."
     manual_hint: "This copy cannot update itself (it is not the installed app or the AppImage). Download the new version from the release page."
+    package_hint: "This copy was installed with the system package manager, so it updates with the rest of your system: run <code>sudo pacman -Syu</code> (the package can take a few minutes after the release to appear)."
 
   rclone:
     checking: "Checking rclone…"

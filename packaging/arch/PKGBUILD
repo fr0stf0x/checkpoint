@@ -1,0 +1,54 @@
+# Arch Linux package for Checkpoint, built from this repository against the system WebKitGTK.
+#
+# The release workflow builds it for every tag and publishes it in a pacman repository on
+# GitHub Releases (see README, "Arch Linux / CachyOS"). To build it by hand from a checkout:
+#
+#   cd packaging/arch && CHECKPOINT_VERSION=0.9.1 makepkg -si
+#
+# CHECKPOINT_VERSION is the app version without the leading "v" (default: the version in
+# tauri.conf.json). The package is built from the committed HEAD (git archive), so commit first.
+
+pkgname=checkpoint-save
+_version="${CHECKPOINT_VERSION:-}"
+pkgver=0
+pkgrel=1
+pkgdesc="Back up and restore Steam save games between your PCs through your own Google Drive"
+arch=('x86_64')
+url="https://github.com/fr0stf0x/checkpoint"
+license=('MIT')
+depends=('webkit2gtk-4.1' 'gtk3' 'libsoup3' 'glib2' 'cairo' 'pango' 'gdk-pixbuf2' 'openssl' 'dbus' 'hicolor-icon-theme')
+makedepends=('rust' 'cargo' 'git')
+options=('!lto' '!debug')
+source=()
+
+_root="$(cd "$startdir/../.." && pwd)"
+[[ -n "$_version" ]] || _version="$(sed -nE 's/^  "version": "([^"]+)".*/\1/p' "$_root/src-tauri/tauri.conf.json")"
+# pacman versions cannot contain "-": 0.9.1-beta.2 becomes 0.9.1beta.2, which sorts before 0.9.1
+pkgver="${_version//-/}"
+
+prepare() {
+  rm -rf "$srcdir/checkpoint"
+  mkdir -p "$srcdir/checkpoint"
+  git -C "$_root" archive HEAD | tar -x -C "$srcdir/checkpoint"
+  cd "$srcdir/checkpoint"
+  # Stamp the version the same way the release workflow does for the other builds
+  sed -i -E "0,/^  \"version\": \"[^\"]*\"/s//  \"version\": \"$_version\"/" src-tauri/tauri.conf.json
+  sed -i -E "0,/^version = \".*\"/s//version = \"$_version\"/" src-tauri/Cargo.toml
+}
+
+build() {
+  cd "$srcdir/checkpoint/src-tauri"
+  export CARGO_TARGET_DIR="$srcdir/target"
+  # tauri/custom-protocol embeds ui/ in the binary, as `tauri build` does
+  cargo build --release --features tauri/custom-protocol
+}
+
+package() {
+  cd "$srcdir/checkpoint"
+  install -Dm755 "$srcdir/target/release/checkpoint" "$pkgdir/usr/bin/checkpoint"
+  install -Dm644 packaging/arch/checkpoint.desktop "$pkgdir/usr/share/applications/checkpoint.desktop"
+  install -Dm644 src-tauri/icons/32x32.png "$pkgdir/usr/share/icons/hicolor/32x32/apps/checkpoint.png"
+  install -Dm644 src-tauri/icons/128x128.png "$pkgdir/usr/share/icons/hicolor/128x128/apps/checkpoint.png"
+  install -Dm644 src-tauri/icons/128x128@2x.png "$pkgdir/usr/share/icons/hicolor/256x256/apps/checkpoint.png"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

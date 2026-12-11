@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Checkpoint
+Comment=Back up and restore Steam save games through Google Drive
+Comment[vi]=Sao lưu và khôi phục save game Steam qua Google Drive
+Exec=checkpoint
+Icon=checkpoint
+Terminal=false
+Categories=Game;Utility;
+StartupWMClass=checkpoint
