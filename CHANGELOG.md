@@ -6,8 +6,11 @@ Each release's section is also shown at the top of its GitHub Release notes.
 
 ## [Unreleased]
 
+### Added
+- **Arch Linux / CachyOS package:** install `checkpoint-save` from the Checkpoint pacman repository (see the README) instead of the AppImage. It uses the system's WebKitGTK, so the game grid no longer stutters on setups where the AppImage's bundled one does (NVIDIA + Wayland), and it updates with `sudo pacman -Syu`. When a new version is out, the app says so and points to pacman instead of the download page.
+
 ### Fixed
-- Linux: the game grid could stutter on an NVIDIA + Wayland setup because WebKitGTK recomputed each card's blurred badges on every frame of the hover animation. The selection checkbox on a game card and in the games table no longer relies on the browser engine's own checkbox widget (which could render as a plain unstyled white box on some WebKitGTK builds) and is drawn consistently instead.
+- Linux: the game grid could stutter on an NVIDIA + Wayland setup because WebKitGTK recomputed each card's blurred badges on every frame of the hover animation; cards also no longer animate a shadow on hover, which kept the stutter on some systems. The selection checkbox on a game card and in the games table no longer relies on the browser engine's own checkbox widget (which could render as a plain unstyled white box on some WebKitGTK builds) and is drawn consistently instead.
 
 ## [0.9.0] - 2026-11-24
 

@@ -9,7 +9,21 @@
 
 Backup và restore save game Steam giữa các máy của bạn (Windows và Linux, kể cả Bazzite) qua chính Google Drive của bạn. Dùng được khi Steam chạy offline mode, lúc Steam Cloud không hoạt động.
 
-Tải về: [bản mới nhất](https://github.com/fr0stf0x/checkpoint/releases/latest) · Trang web và hướng dẫn: xem thư mục `site/`
+Tải về: [bản mới nhất](https://github.com/fr0stf0x/checkpoint/releases/latest) · Arch Linux / CachyOS: [repo pacman](#arch-linux--cachyos) · Trang web và hướng dẫn: xem thư mục `site/`
+
+## Arch Linux / CachyOS
+
+Trên các bản Linux dựa trên Arch, nên cài gói `checkpoint-save` thay cho AppImage. Gói này dùng WebKitGTK của hệ thống (AppImage đóng gói sẵn một bản cũ hơn, có thể bị giật, ví dụ trên NVIDIA + Wayland) và cập nhật cùng hệ thống. Thêm repo Checkpoint vào `/etc/pacman.conf` một lần:
+
+```ini
+[checkpoint]
+SigLevel = Optional TrustAll
+Server = https://github.com/fr0stf0x/checkpoint/releases/download/arch-repo
+```
+
+rồi chạy `sudo pacman -Syu checkpoint-save`. Từ đó về sau `sudo pacman -Syu` sẽ cài bản mới; app vẫn báo khi có bản mới. Muốn nhận bản thử nghiệm thì dùng `[checkpoint-beta]` với `.../releases/download/arch-repo-beta` (repo này cũng có mọi bản chính thức). Gói không ký bằng khóa pacman: chúng được workflow phát hành của repo này build từ mã nguồn của tag. Tự build: `cd packaging/arch && makepkg -si`.
+
+Nếu trước đó bạn dùng AppImage, cài xong thì xóa file AppImage và mục của nó trong menu; các game bật tự đồng bộ sẽ được chuyển sang đường dẫn mới ở lần mở Checkpoint kế tiếp khi Steam đang tắt.
 
 ## Tính năng
 
@@ -30,7 +44,7 @@ Tải về: [bản mới nhất](https://github.com/fr0stf0x/checkpoint/releases
 - Điều khiển bằng tay cầm: D-pad hoặc cần trái đi từ game này sang game kế theo đúng thứ tự (qua phải ở cuối hàng thì sang hàng sau), **A** mở menu của game (Backup, Restore, Save cũ, Đánh dấu, Chi tiết) hoặc bấm nút, **X** đánh dấu game, **B** đóng hộp thoại hoặc quay về thanh bên, **LB / RB** chuyển màn hình. Khi dùng tay cầm, thanh bên hiện chú thích các nút. Phím mũi tên, Enter, Space và Esc cũng làm được y như vậy, cho layout Steam Input gửi phím.
 - Cài rclone ngay trong app: nhận biết hệ điều hành, tải rclone chính thức có kiểm tra SHA-256, kết nối Google Drive bằng OAuth client ID của bạn. Sau khi kết nối, Cài đặt hiện client ID và secret đang lưu, ẩn cho tới khi bạn bấm nút con mắt, để copy sang các máy khác.
 - Phiên bản app hiện ngay cạnh logo.
-- Cập nhật ngay trong app: khi mở, app hỏi GitHub bản phát hành mới nhất và cho xem có gì mới. Bấm **Cập nhật và khởi động lại** thì app tải bản mới, kiểm tra chữ ký rồi cài (chạy bộ cài trên Windows, hoặc thay luôn file AppImage). Không cài gì cho tới khi bạn bấm. Tắt kiểm tra ở **Cài đặt → Cập nhật**, ở đó cũng bật được nhận bản thử nghiệm (pre-release, tag kiểu `v0.9.0-beta.1`) cho máy dùng để thử; những người khác chỉ nhận bản chính thức. Bản Linux không chạy từ file AppImage thì chỉ có link tới trang tải.
+- Cập nhật ngay trong app: khi mở, app hỏi GitHub bản phát hành mới nhất và cho xem có gì mới. Bấm **Cập nhật và khởi động lại** thì app tải bản mới, kiểm tra chữ ký rồi cài (chạy bộ cài trên Windows, hoặc thay luôn file AppImage; gói Arch thì do pacman cập nhật). Không cài gì cho tới khi bạn bấm. Tắt kiểm tra ở **Cài đặt → Cập nhật**, ở đó cũng bật được nhận bản thử nghiệm (pre-release, tag kiểu `v0.9.0-beta.1`) cho máy dùng để thử; những người khác chỉ nhận bản chính thức. Bản Linux không chạy từ file AppImage hay gói Arch thì chỉ có link tới trang tải.
 
 ## Ngôn ngữ
 
@@ -92,7 +106,7 @@ cargo test smoke -- --ignored --nocapture   # quét Steam thật trên máy, bac
 
 ## Phát hành
 
-Đẩy tag dạng `vX.Y.Z` là [.github/workflows/release.yml](.github/workflows/release.yml) chạy: unit test, build bộ cài Windows (NSIS) và AppImage cho Linux, rồi tạo GitHub Release. Số phiên bản lấy từ tag.
+Đẩy tag dạng `vX.Y.Z` là [.github/workflows/release.yml](.github/workflows/release.yml) chạy: unit test, build bộ cài Windows (NSIS) và AppImage cho Linux, rồi tạo GitHub Release. Số phiên bản lấy từ tag. Sau đó một job Arch Linux build `packaging/arch/PKGBUILD` trong container `archlinux` và đẩy lên các repo pacman: hai pre-release cố định `arch-repo-beta` (mọi tag) và `arch-repo` (chỉ bản chính thức). Không cần cài đặt gì thêm ngoài `GITHUB_TOKEN` của workflow; đừng xóa hai release này, mọi máy Arch đều đọc từ đó.
 
 ```bash
 git tag v0.2.0
